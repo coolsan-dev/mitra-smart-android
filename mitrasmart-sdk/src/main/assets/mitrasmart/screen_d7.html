@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>D+7 WhatsApp Nudge — Mitra Smart</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+tailwind.config = {
+  theme: { extend: {
+    colors: {
+      "primary":"#008ECC","primary-container":"#007cb2","on-primary-container":"#fcfcff",
+      "secondary":"#006875","secondary-fixed-dim":"#00daf3","on-secondary-container":"#00616d",
+      "tertiary":"#755700","tertiary-fixed":"#ffdf9d","tertiary-fixed-dim":"#f9bd00","on-tertiary-fixed":"#251a00",
+      "surface":"#f6faff","surface-container-low":"#f0f4f9","surface-container":"#ebeef4",
+      "surface-container-high":"#e5e8ee","surface-container-highest":"#dfe3e8","surface-container-lowest":"#ffffff",
+      "on-surface":"#181c20","on-surface-variant":"#3f4850","outline-variant":"#bec8d1","error":"#ba1a1a",
+    },
+    borderRadius:{ DEFAULT:"1rem", lg:"2rem", xl:"3rem", full:"9999px" },
+    fontFamily:{ body:["Plus Jakarta Sans"] },
+  }},
+};
+</script>
+<style>
+  .ms { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24 }
+  .ms-fill { font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24 }
+  .whatsapp-bg {
+    background-color:#dfe7ea;
+    background-image:url('https://lh3.googleusercontent.com/aida-public/AB6AXuDX61tmtjCZ4c8EGg460mvkzE5G2vTyCAHhAJdn4YCGhYZ3IYg1OG0DgPMPk3rCr274D8w0hiNQpop9UDiUQ-ymtsD8kuREUMHZxWnbKmD-0UBGaKUYnqv7ei1utPr_iPFuHmGa14roQrfATvXBtMPxnhM48pjTIoL3wLFz45yJeg3_itz7Avr-9PBu4w5P1hd9p5MkMU2XiOdoUCfbZ7wgljn2ZKaN9ooatYmtMRr913AVB0Sf3BTgw3bOfAR4F5y-GwigVSyS0E6L');
+    background-repeat:repeat; background-size:300px;
+  }
+  .glass-card { background:rgba(255,255,255,.75); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,.5) }
+  .msg-in { background:#fff; border-radius:0 12px 12px 12px; position:relative }
+  .msg-in::before { content:""; position:absolute; top:0; left:-9px; border-top:0 solid transparent; border-bottom:10px solid transparent; border-right:10px solid #fff }
+  .msg-out { background:#d9fdd3; border-radius:12px 0 12px 12px; position:relative }
+  .msg-out::after { content:""; position:absolute; top:0; right:-9px; border-top:0 solid transparent; border-bottom:10px solid transparent; border-left:10px solid #d9fdd3 }
+  .hide-sb::-webkit-scrollbar { display:none }
+  .hide-sb { -ms-overflow-style:none; scrollbar-width:none }
+  @keyframes alertPulse { 0%,100%{opacity:1} 50%{opacity:.7} }
+  .alert-pulse { animation:alertPulse 1.8s ease-in-out infinite }
+  @keyframes msgIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
+  .msg-anim { animation:msgIn .45s ease-out both }
+  body { font-family:'Plus Jakarta Sans',sans-serif; min-height:max(884px,100dvh) }
+</style>
+</head>
+<body class="text-on-surface">
+<div class="max-w-md mx-auto min-h-screen flex flex-col shadow-2xl bg-white relative overflow-hidden">
+
+  <!-- WhatsApp Header -->
+  <header class="sticky top-0 z-50 flex items-center justify-between px-3 py-2 border-b border-gray-100 shadow-sm" style="background:#f6faff">
+    <div class="flex items-center gap-2.5">
+      <button onclick="goBack()" class="p-1 -ml-1 active:scale-90">
+        <span class="material-symbols-outlined ms text-primary" style="font-size:22px">arrow_back</span>
+      </button>
+      <div class="relative">
+        <img id="wa-avatar" src="" alt="Mitra" class="w-10 h-10 rounded-full object-cover object-top border-2 border-primary/20 bg-surface-container-low"/>
+        <div class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white"></div>
+      </div>
+      <div>
+        <div class="flex items-center gap-1.5">
+          <span class="font-bold text-[15px] text-on-surface">Mitra Smart AI</span>
+          <span id="tone-chip" class="text-[8px] font-black px-1.5 py-0.5 rounded-full text-white">Staples</span>
+        </div>
+        <span class="text-[11px] text-emerald-600 font-semibold">Online</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-1 text-on-surface-variant">
+      <button class="p-2 rounded-full hover:bg-gray-100 active:scale-90"><span class="material-symbols-outlined ms" style="font-size:22px">videocam</span></button>
+      <button class="p-2 rounded-full hover:bg-gray-100 active:scale-90"><span class="material-symbols-outlined ms" style="font-size:22px">call</span></button>
+      <button class="p-2 rounded-full hover:bg-gray-100 active:scale-90"><span class="material-symbols-outlined ms text-primary" style="font-size:22px">more_vert</span></button>
+    </div>
+  </header>
+
+  <!-- Chat Canvas -->
+  <main class="flex-1 whatsapp-bg overflow-y-auto px-3 py-5 hide-sb space-y-4">
+
+    <!-- Date pill -->
+    <div class="flex justify-center">
+      <span class="bg-white/80 backdrop-blur-sm text-[10px] font-bold text-on-surface-variant px-3 py-1 rounded-lg uppercase tracking-wider shadow-sm">Today</span>
+    </div>
+
+    <!-- ALERT Message -->
+    <div class="flex flex-col gap-1 max-w-[90%] msg-anim" style="animation-delay:.05s">
+      <div class="msg-in p-3.5 shadow-sm">
+        <div id="alert-banner" class="flex items-center gap-2 mb-2.5 px-3 py-2 rounded-lg alert-pulse">
+          <span class="material-symbols-outlined ms-fill text-error" style="font-size:18px">warning</span>
+          <span id="alert-text" class="font-black text-xs text-error uppercase tracking-tight"></span>
+        </div>
+        <p id="ai-msg" class="text-[14px] leading-relaxed text-on-surface"></p>
+        <div id="urgency-row" class="mt-2 flex items-center gap-1.5">
+          <span class="material-symbols-outlined ms-fill text-error" style="font-size:13px">timer</span>
+          <span id="urgency-text" class="text-[11px] font-black text-error"></span>
+        </div>
+        <div class="flex justify-end mt-1.5">
+          <span id="msg-time" class="text-[10px] text-on-surface-variant/60">10:42 AM</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Smart Restock Glassmorphic Card -->
+    <div class="flex flex-col gap-1 max-w-[94%] w-full msg-anim" style="animation-delay:.25s">
+      <div class="glass-card rounded-lg overflow-hidden shadow-[0_8px_32px_rgba(0,98,142,.12)]">
+
+        <!-- Card Header -->
+        <div id="card-header" class="p-4 flex justify-between items-center">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="material-symbols-outlined ms-fill text-white" style="font-size:16px">auto_awesome</span>
+              <span class="text-[10px] font-extrabold uppercase tracking-widest text-white/90">AI Prediction</span>
+            </div>
+            <h3 id="card-title" class="font-bold text-xl text-white leading-none tracking-tight"></h3>
+          </div>
+          <span class="bg-white/20 text-white text-[9px] font-black px-2.5 py-1 rounded-full backdrop-blur-sm shadow-sm">BEST VALUE</span>
+        </div>
+
+        <!-- Product Grid (3-col) -->
+        <div class="px-4 grid grid-cols-3 gap-2 mb-4" id="product-grid"></div>
+
+        <!-- Price Row -->
+        <div class="px-4 py-3 mx-3 rounded-lg mb-4 border" style="background:rgba(255,255,255,.5); border-color:rgba(255,255,255,.3)">
+          <div class="flex justify-between items-center">
+            <div>
+              <p id="card-bundle-desc" class="text-xs font-medium text-on-surface-variant mb-0.5"></p>
+              <div class="flex items-baseline gap-2">
+                <span id="card-price" class="text-2xl font-black text-on-surface tracking-tighter"></span>
+                <span id="card-mrp" class="text-sm text-on-surface-variant line-through"></span>
+              </div>
+            </div>
+            <div class="text-right">
+              <p id="card-save" class="text-xs font-black text-emerald-600"></p>
+              <p class="text-[9px] text-on-surface-variant">per month</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- CTA -->
+        <div class="px-3 pb-3">
+          <button id="reorder-btn" onclick="handleOrder()"
+            class="w-full text-white py-4 rounded-lg font-bold flex items-center justify-center gap-2 active:scale-[.98] transition-transform shadow-lg">
+            <span class="material-symbols-outlined ms-fill text-white" style="font-size:18px">bolt</span>
+            <span id="reorder-label">Quick Reorder</span>
+          </button>
+          <p class="text-[9px] text-center mt-2 text-on-surface-variant/60 font-medium">Free delivery within 2 hours • Mitra Guarantee</p>
+        </div>
+      </div>
+      <span class="text-[10px] text-on-surface-variant/60 px-1">Generated by Mitra Smart AI • 10:43 AM</span>
+    </div>
+
+    <!-- User Reply -->
+    <div class="flex justify-end msg-anim" style="animation-delay:.5s">
+      <div class="max-w-[80%] msg-out p-3 shadow-sm">
+        <p id="user-reply" class="text-[14px] text-on-surface"></p>
+        <div class="flex items-center justify-end gap-1 mt-1">
+          <span class="text-[10px] text-on-surface-variant/60">10:45 AM</span>
+          <span class="material-symbols-outlined ms text-primary" style="font-size:14px;font-variation-settings:'wght' 700">done_all</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Setup Nudge -->
+    <div class="flex flex-col gap-1 max-w-[90%] msg-anim" style="animation-delay:.65s">
+      <div class="msg-in p-3.5 shadow-sm">
+        <p class="text-[13px] text-on-surface leading-relaxed">
+          Smart Mitra setup karo aur yeh sab <strong>automatically order</strong> hoga — kabhi stock khatam nahi hoga! 🏠
+        </p>
+        <button onclick="handleSetup()"
+          class="mt-3 w-full text-white text-sm font-bold py-2.5 rounded-full flex items-center justify-center gap-1.5 active:scale-95 transition-transform shadow-md"
+          id="setup-nudge-btn">
+          <span class="material-symbols-outlined ms-fill text-white" style="font-size:16px">hub</span>
+          Smart Mitra Setup Karein →
+        </button>
+        <div class="flex justify-end mt-1.5">
+          <span class="text-[10px] text-on-surface-variant/60">10:44 AM</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer Input -->
+  <footer class="sticky bottom-0 bg-white/80 backdrop-blur-sm p-2 flex items-center gap-2 z-50 border-t border-gray-100">
+    <div class="flex-1 bg-surface-container-high h-12 rounded-full flex items-center px-4 gap-2.5">
+      <span class="material-symbols-outlined ms text-on-surface-variant cursor-pointer" style="font-size:20px">mood</span>
+      <input class="bg-transparent border-none focus:ring-0 text-sm flex-1 placeholder:text-gray-400" placeholder="Type a message..." type="text"/>
+      <span class="material-symbols-outlined ms text-on-surface-variant cursor-pointer" style="font-size:20px">attach_file</span>
+      <span class="material-symbols-outlined ms text-on-surface-variant cursor-pointer" style="font-size:20px">photo_camera</span>
+    </div>
+    <button id="mic-btn" class="w-11 h-11 rounded-full text-white flex items-center justify-center shadow-lg active:scale-90 transition-transform" style="background:#008ECC">
+      <span class="material-symbols-outlined ms-fill text-white" style="font-size:20px">mic</span>
+    </button>
+  </footer>
+
+</div>
+
+<script src="db.js"></script>
+<script>
+const DB = window.MITRA_DB;
+let currentUser = DB.getUrlUser();
+
+function buildGridImg(prod, behavior) {
+  return `
+  <div class="col-span-1 h-24 rounded-xl overflow-hidden bg-surface-container-low group cursor-pointer">
+    <img src="${prod.img}" alt="${prod.alt}"
+      class="w-full h-full object-cover transition-transform group-hover:scale-110 duration-500"
+      onerror="this.style.display='none';this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><span class=\'material-symbols-outlined ms text-on-surface-variant\' style=\'font-size:28px\'>${behavior.basketIcon}</span></div>'"/>
+  </div>`;
+}
+
+function render() {
+  const { user, behavior } = DB.getUserBehavior(currentUser);
+  const d7 = behavior.d7;
+  const d3 = behavior.d3;
+  const score = user.mitraScore;
+  const scoreColor = DB.scoreColor(score);
+
+  // Header chip
+  document.getElementById('wa-avatar').src = DB.AVATAR_URL;
+  const chip = document.getElementById('tone-chip');
+  chip.textContent = user.basketType;
+  chip.style.background = behavior.accentColor;
+
+  // Time
+  const now = new Date();
+  const h = now.getHours() % 12 || 12;
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const ampm = now.getHours() >= 12 ? 'PM' : 'AM';
+  document.getElementById('msg-time').textContent = `${h}:${m} ${ampm}`;
+
+  // Alert banner
+  const alertBanner = document.getElementById('alert-banner');
+  alertBanner.style.background = `${scoreColor}18`;
+  alertBanner.style.borderLeft = `3px solid ${scoreColor}`;
+  document.getElementById('alert-text').textContent = DB.interpolate(d7.alertText, user, behavior);
+  document.getElementById('alert-text').style.color = scoreColor;
+  document.getElementById('alert-banner').querySelector('.material-symbols-outlined').style.color = scoreColor;
+
+  // AI message
+  document.getElementById('ai-msg').innerHTML = DB.interpolate(d7.message, user, behavior);
+  document.getElementById('urgency-text').textContent = d7.urgency;
+
+  // Restock card header gradient
+  const cardHeader = document.getElementById('card-header');
+  cardHeader.style.background = `linear-gradient(135deg,${behavior.accentColor},${behavior.accentColor}cc)`;
+
+  document.getElementById('card-title').textContent = d7.bundleLabel;
+  document.getElementById('card-bundle-desc').textContent = d7.bundleDesc;
+  document.getElementById('card-price').textContent = d7.bundlePrice;
+  document.getElementById('card-mrp').textContent = d7.bundleMRP;
+
+  const saveAmt = parseInt(d7.bundleMRP.replace(/[₹,]/g,'')) - parseInt(d7.bundlePrice.replace(/[₹,]/g,''));
+  document.getElementById('card-save').textContent = `Save ₹${saveAmt}!`;
+
+  // Product grid (use d3 products for images)
+  const grid = document.getElementById('product-grid');
+  grid.innerHTML = '';
+  d3.products.slice(0,3).forEach(p => {
+    grid.insertAdjacentHTML('beforeend', buildGridImg(p, behavior));
+  });
+
+  // Reorder button
+  const reorderBtn = document.getElementById('reorder-btn');
+  reorderBtn.style.background = `linear-gradient(135deg,${behavior.accentColor},${behavior.accentColor}bb)`;
+  reorderBtn.style.boxShadow = `0 6px 20px ${behavior.accentColor}40`;
+  document.getElementById('reorder-label').textContent = d7.cta;
+
+  // User reply
+  const replyMap = {
+    Staples: 'Haan Mitra, sab order kar do. Dal mein extra pack bhi add karo.',
+    Occasion: 'Bilkul! Party pack ready rakhna chahiye. Energy drinks bhi add karo.',
+    Exploratory: 'Recipe ke saath ingredients bhi bhejo. Bahut interesting lag raha hai!',
+    Utility: 'Monthly pack order karo. Toilet cleaner bhi include karo please.',
+  };
+  document.getElementById('user-reply').textContent = replyMap[user.basketType] || replyMap.Staples;
+
+  // Setup nudge button
+  const setupBtn = document.getElementById('setup-nudge-btn');
+  setupBtn.style.background = `linear-gradient(135deg,${behavior.accentColor},${behavior.accentColor}cc)`;
+
+  // Mic button
+  document.getElementById('mic-btn').style.background = behavior.accentColor;
+}
+
+function handleOrder() {
+  if (window.parent !== window) window.parent.postMessage({action:'navigate',screen:'order',user:currentUser}, '*');
+  else window.location.href = `screen_order.html?user=${currentUser}`;
+}
+function handleSetup() {
+  if (window.parent !== window) window.parent.postMessage({action:'navigate',screen:'setup',user:currentUser}, '*');
+  else window.location.href = `screen_setup.html?user=${currentUser}`;
+}
+function goBack() {
+  if (window.parent !== window) window.parent.postMessage({action:'navigate',screen:'widget',user:currentUser}, '*');
+  else history.back();
+}
+
+window.addEventListener('message', e => {
+  if (e.data && e.data.user) { currentUser = e.data.user; render(); }
+});
+document.addEventListener('DOMContentLoaded', render);
+</script>
+</body>
+</html>

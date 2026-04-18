@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>D+3 WhatsApp Nudge — Mitra Smart</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+tailwind.config = {
+  theme: { extend: {
+    colors: {
+      "primary":"#008ECC","on-primary":"#ffffff","primary-container":"#007cb2","on-primary-container":"#fcfcff",
+      "secondary":"#006875","secondary-container":"#00e3fd","secondary-fixed":"#9cf0ff","secondary-fixed-dim":"#00daf3",
+      "on-secondary-container":"#00616d",
+      "tertiary":"#755700","tertiary-fixed":"#ffdf9d","tertiary-fixed-dim":"#f9bd00","on-tertiary-fixed":"#251a00",
+      "surface":"#f6faff","surface-container-low":"#f0f4f9","surface-container":"#ebeef4",
+      "surface-container-high":"#e5e8ee","surface-container-highest":"#dfe3e8","surface-container-lowest":"#ffffff",
+      "on-surface":"#181c20","on-surface-variant":"#3f4850","outline-variant":"#bec8d1","outline":"#6f7881",
+    },
+    borderRadius:{ DEFAULT:"1rem", lg:"2rem", xl:"3rem", full:"9999px" },
+    fontFamily:{ body:["Plus Jakarta Sans"] },
+  }},
+};
+</script>
+<style>
+  .ms { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24 }
+  .ms-fill { font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24 }
+  .whatsapp-bg {
+    background-color:#e5ddd5;
+    background-image:url('https://lh3.googleusercontent.com/aida-public/AB6AXuBohDMQBieDiZu-H0_6iM6z598Bpy70ZfKBfZbIl-ELuHEiLnvbZ-AC0-Kw8WMldW-IZk7dNNciC-2EPzZqzDaZvQ7UTARjH_iXsy8hsQmh4YTErNuZ3hLw3Nc_ULFvA2r7o3jXrj1uIj4vvE3bre1v9jlqUITV79Db8zrXL9ng190sxC-elG5-QsTnlWIXc3CpdG2WnZS18by5IFJwKrL4vIebTLYSlDdNcss0z3V9iuYj9qAQg7i7TGoM5L09GL56ti5AWmYiD2bQ');
+  }
+  .msg-in { background:#fff; border-radius:0 12px 12px 12px; position:relative }
+  .msg-in::before { content:""; position:absolute; top:0; left:-9px; width:0; height:0; border-top:0 solid transparent; border-bottom:10px solid transparent; border-right:10px solid #fff }
+  .msg-out { background:#dcf8c6; border-radius:12px 0 12px 12px; position:relative }
+  .msg-out::after { content:""; position:absolute; top:0; right:-9px; width:0; height:0; border-top:0 solid transparent; border-bottom:10px solid transparent; border-left:10px solid #dcf8c6 }
+  .hide-sb::-webkit-scrollbar { display:none }
+  .hide-sb { -ms-overflow-style:none; scrollbar-width:none }
+  @keyframes msgIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+  .msg-anim { animation:msgIn .4s ease-out both }
+  body { font-family:'Plus Jakarta Sans',sans-serif; background:#e5ddd5; min-height:max(884px,100dvh) }
+</style>
+</head>
+<body class="text-on-surface">
+<div class="max-w-md mx-auto min-h-screen flex flex-col shadow-2xl bg-white relative overflow-hidden">
+
+  <!-- WhatsApp Header -->
+  <header class="sticky top-0 z-50 flex items-center justify-between px-3 py-2 bg-white border-b border-gray-100 shadow-sm">
+    <div class="flex items-center gap-2.5">
+      <button onclick="goBack()" class="p-1 -ml-1 active:scale-90 transition-transform">
+        <span class="material-symbols-outlined ms text-primary" style="font-size:22px">arrow_back</span>
+      </button>
+      <div class="relative">
+        <img id="wa-avatar" src="" alt="Mitra" class="w-10 h-10 rounded-full object-cover object-top border-2 border-primary/20 bg-primary-container"/>
+        <div class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white"></div>
+      </div>
+      <div>
+        <div class="flex items-center gap-1.5">
+          <span class="font-bold text-[15px] text-on-surface tracking-tight">Mitra Smart AI</span>
+          <span id="tone-chip" class="text-[8px] font-black px-1.5 py-0.5 rounded-full text-white">Staples</span>
+        </div>
+        <span class="text-[11px] text-emerald-600 font-semibold">Online</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-1 text-on-surface-variant">
+      <button class="p-2 hover:bg-gray-100 rounded-full active:scale-90"><span class="material-symbols-outlined ms" style="font-size:22px">videocam</span></button>
+      <button class="p-2 hover:bg-gray-100 rounded-full active:scale-90"><span class="material-symbols-outlined ms" style="font-size:22px">call</span></button>
+      <button class="p-2 hover:bg-gray-100 rounded-full active:scale-90"><span class="material-symbols-outlined ms" style="font-size:22px">more_vert</span></button>
+    </div>
+  </header>
+
+  <!-- Chat Canvas -->
+  <main class="flex-1 whatsapp-bg overflow-y-auto px-3 py-5 hide-sb space-y-4" id="chat-canvas">
+
+    <!-- Date pill -->
+    <div class="flex justify-center">
+      <span class="bg-white/80 backdrop-blur-sm text-[10px] font-bold text-on-surface-variant px-3 py-1 rounded-lg uppercase tracking-wider shadow-sm">Today</span>
+    </div>
+
+    <!-- AI Message 1 -->
+    <div class="flex flex-col gap-1 max-w-[88%] msg-anim" style="animation-delay:.1s">
+      <div class="msg-in p-3.5 shadow-sm">
+        <p id="ai-msg" class="text-[14px] leading-relaxed text-on-surface"></p>
+        <div class="flex justify-end mt-1">
+          <span class="text-[10px] text-on-surface-variant/60" id="msg-time">10:42 AM</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Carousel -->
+    <div class="flex overflow-x-auto gap-3 pb-3 hide-sb snap-x -mx-1 px-1" id="product-carousel"></div>
+
+    <!-- Bundle Card -->
+    <div class="flex flex-col gap-1 max-w-[92%] msg-anim" style="animation-delay:.35s">
+      <div class="bg-white/90 backdrop-blur-sm rounded-lg rounded-tl-none overflow-hidden shadow-md border border-gray-100">
+        <div id="bundle-header" class="px-4 py-2.5 flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <span class="material-symbols-outlined ms-fill text-white" style="font-size:14px">auto_awesome</span>
+            <span class="text-[10px] font-black text-white uppercase tracking-wider" id="bundle-label">Ghar ka Bhandaar Pack</span>
+          </div>
+          <span class="text-[9px] font-black text-white/80 bg-white/20 px-2 py-0.5 rounded-full" id="bundle-desc">4 items</span>
+        </div>
+        <div class="px-4 py-3 flex items-center justify-between">
+          <div>
+            <div class="flex items-baseline gap-1.5">
+              <span id="bundle-price" class="text-2xl font-black text-on-surface"></span>
+              <span id="bundle-mrp" class="text-sm text-on-surface-variant line-through"></span>
+            </div>
+            <span id="bundle-save" class="text-[11px] font-bold text-emerald-600"></span>
+          </div>
+          <button id="bundle-cta" onclick="handleOrder()"
+            class="text-white text-sm font-bold px-5 py-2.5 rounded-full flex items-center gap-1.5 active:scale-95 transition-transform shadow-md">
+            <span class="material-symbols-outlined ms-fill text-white" style="font-size:16px">bolt</span>
+            Order Now
+          </button>
+        </div>
+        <p class="text-[9px] text-center text-on-surface-variant/50 font-medium pb-2.5 px-4">Free delivery within 2 hours • Mitra Guarantee</p>
+      </div>
+      <span class="text-[10px] text-on-surface-variant/60 px-1">Generated by Mitra Smart AI • 10:43 AM</span>
+    </div>
+
+    <!-- Quick Replies -->
+    <div class="flex flex-col gap-2 pt-1 msg-anim" style="animation-delay:.5s" id="quick-replies"></div>
+
+  </main>
+
+  <!-- Footer Input -->
+  <footer class="sticky bottom-0 bg-gray-50 p-2 flex items-center gap-2 z-50 border-t border-gray-100">
+    <div class="flex-1 bg-white rounded-full flex items-center px-3.5 py-2.5 shadow-sm border border-gray-100">
+      <span class="material-symbols-outlined ms text-on-surface-variant cursor-pointer" style="font-size:20px">mood</span>
+      <input class="flex-1 bg-transparent border-none focus:ring-0 text-sm px-2.5 placeholder:text-gray-400" placeholder="Message" type="text"/>
+      <div class="flex items-center gap-2 text-on-surface-variant">
+        <span class="material-symbols-outlined ms cursor-pointer" style="font-size:20px">attach_file</span>
+        <span class="material-symbols-outlined ms cursor-pointer" style="font-size:20px">photo_camera</span>
+      </div>
+    </div>
+    <button class="w-11 h-11 bg-emerald-600 rounded-full flex items-center justify-center text-white shadow-md active:scale-90 transition-transform">
+      <span class="material-symbols-outlined ms-fill text-white" style="font-size:20px">mic</span>
+    </button>
+  </footer>
+
+</div>
+
+<script src="db.js"></script>
+<script>
+const DB = window.MITRA_DB;
+let currentUser = DB.getUrlUser();
+
+function buildProductCard(prod, behavior, isAI) {
+  return `
+  <div class="min-w-[165px] bg-white rounded-lg overflow-hidden shadow-md flex flex-col snap-center shrink-0 ${isAI ? 'ring-2' : ''}" style="${isAI ? `ring-color:${behavior.accentColor}` : ''}">
+    ${isAI ? `<div class="text-[8px] font-black text-white px-2 py-1 flex items-center gap-0.5 uppercase tracking-wide" style="background:${behavior.accentColor}"><span class="material-symbols-outlined ms-fill text-white" style="font-size:10px">auto_awesome</span>AI Choice</div>` : ''}
+    <div class="h-28 w-full overflow-hidden bg-gray-50">
+      <img src="${prod.img}" alt="${prod.alt}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" onerror="this.style.display='none';this.parentElement.style.background='#f0f4f9'"/>
+    </div>
+    <div class="p-2.5 flex flex-col flex-1">
+      <h3 class="text-xs font-bold text-on-surface leading-tight mb-0.5">${prod.name}</h3>
+      <div class="flex items-center justify-between mt-auto pt-1.5">
+        <div>
+          <span class="font-black text-sm" style="color:${behavior.accentColor}">${prod.price}</span>
+          <span class="text-[10px] text-on-surface-variant line-through ml-1">${prod.mrp}</span>
+        </div>
+        <button class="text-[10px] font-black text-white px-2.5 py-1.5 rounded-full flex items-center gap-0.5 active:scale-90 transition-transform" style="background:${behavior.accentColor}">
+          <span class="material-symbols-outlined ms text-white" style="font-size:12px">add</span>Add
+        </button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function render() {
+  const { user, behavior } = DB.getUserBehavior(currentUser);
+  const d3 = behavior.d3;
+  const first = user.name.split(' ')[0];
+
+  // Header
+  document.getElementById('wa-avatar').src = DB.AVATAR_URL;
+  const chip = document.getElementById('tone-chip');
+  chip.textContent = user.basketType;
+  chip.style.background = behavior.accentColor;
+
+  // Message time
+  const now = new Date();
+  const h = now.getHours() % 12 || 12;
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const ampm = now.getHours() >= 12 ? 'PM' : 'AM';
+  document.getElementById('msg-time').textContent = `${h}:${m} ${ampm}`;
+
+  // AI message
+  const greeting = d3.greeting === 'Chef' ? `Chef ${first}!` : `${d3.greeting}!`;
+  const rawMsg = DB.interpolate(d3.message, user, behavior);
+  document.getElementById('ai-msg').innerHTML =
+    `<span class="font-bold">${greeting}</span> ${rawMsg}`;
+
+  // Product carousel
+  const carousel = document.getElementById('product-carousel');
+  carousel.innerHTML = '';
+  d3.products.forEach((p, i) => {
+    carousel.insertAdjacentHTML('beforeend', buildProductCard(p, behavior, p.aiChoice));
+  });
+
+  // Bundle card
+  const header = document.getElementById('bundle-header');
+  header.style.background = `linear-gradient(135deg,${behavior.accentColor},${behavior.accentColor}cc)`;
+  document.getElementById('bundle-label').textContent = d3.bundleLabel;
+  document.getElementById('bundle-desc').textContent = d3.bundleDesc;
+  document.getElementById('bundle-price').textContent = d3.bundlePrice;
+  document.getElementById('bundle-mrp').textContent = d3.bundleMRP;
+  const save = calcSave(d3.bundlePrice, d3.bundleMRP);
+  document.getElementById('bundle-save').textContent = `Save ${save}!`;
+  const bundleCta = document.getElementById('bundle-cta');
+  bundleCta.style.background = `linear-gradient(135deg,${behavior.accentColor},${behavior.accentColor}cc)`;
+
+  // Quick replies
+  const qr = document.getElementById('quick-replies');
+  qr.innerHTML = '';
+  d3.quickReplies.forEach((r, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'w-full bg-white/90 font-semibold py-3 px-4 rounded-xl shadow-sm flex items-center justify-center gap-2 border-b-2 border-gray-100 active:scale-[.98] transition-all text-sm';
+    btn.style.color = i === 0 ? behavior.accentColor : '#3f4850';
+    if (i === 0) btn.style.borderBottomColor = behavior.accentColor + '40';
+    btn.innerHTML = i === 0
+      ? `<span class="material-symbols-outlined ms-fill" style="font-size:16px;color:${behavior.accentColor}">bolt</span>${r}`
+      : r;
+    btn.onclick = i === 0 ? handleOrder : () => {};
+    qr.appendChild(btn);
+  });
+}
+
+function calcSave(price, mrp) {
+  const p = parseInt(price.replace(/[₹,]/g,''));
+  const m = parseInt(mrp.replace(/[₹,]/g,''));
+  return `₹${m - p}`;
+}
+
+function handleOrder() {
+  if (window.parent !== window) window.parent.postMessage({action:'navigate',screen:'order',user:currentUser}, '*');
+  else window.location.href = `screen_order.html?user=${currentUser}`;
+}
+function goBack() {
+  if (window.parent !== window) window.parent.postMessage({action:'navigate',screen:'widget',user:currentUser}, '*');
+  else history.back();
+}
+
+window.addEventListener('message', e => {
+  if (e.data && e.data.user) { currentUser = e.data.user; render(); }
+});
+document.addEventListener('DOMContentLoaded', render);
+</script>
+</body>
+</html>

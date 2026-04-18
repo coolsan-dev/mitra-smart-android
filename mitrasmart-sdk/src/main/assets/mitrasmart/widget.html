@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mitra Smart Widget</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+tailwind.config = {
+  theme: { extend: {
+    colors: {
+      "primary":"#008ECC","on-primary":"#ffffff","primary-container":"#e0f4ff","secondary":"#006875","tertiary":"#755700",
+      "tertiary-fixed":"#ffdf9d","tertiary-fixed-dim":"#f9bd00","on-tertiary-fixed":"#251a00",
+      "surface":"#f6faff","surface-container-low":"#f0f4f9","surface-container":"#ebeef4",
+      "surface-container-high":"#e5e8ee","surface-container-highest":"#dfe3e8",
+      "on-surface":"#181c20","on-surface-variant":"#3f4850","outline-variant":"#bec8d1",
+    },
+    borderRadius: { DEFAULT:"1rem", lg:"2rem", xl:"3rem", full:"9999px" },
+    fontFamily: { body:["Plus Jakarta Sans"] },
+  }},
+};
+</script>
+<style>
+  .ms { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .ms-fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .glass { background: rgba(255,255,255,0.72); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+  @keyframes pulse-ring { 0%,100%{box-shadow:0 0 0 0 rgba(0,142,204,.35)} 50%{box-shadow:0 0 0 8px rgba(0,142,204,0)} }
+  .avatar-pulse { animation: pulse-ring 2s ease-in-out infinite; }
+  @keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+  .score-bar { transition: width 1.2s cubic-bezier(.4,0,.2,1); }
+  #product-shelf img { image-rendering: auto; }
+  #product-shelf .relative { box-shadow: 0 2px 8px rgba(0,0,0,.10); }
+  body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f6faff; }
+</style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 bg-surface">
+
+<!-- Widget Card -->
+<div id="widget" class="w-full max-w-sm bg-white rounded-lg shadow-[0_8px_32px_rgba(0,142,204,0.14)] border border-outline-variant/30 overflow-hidden relative">
+
+  <!-- Glow backdrop -->
+  <div class="absolute top-0 right-0 w-48 h-48 rounded-full pointer-events-none" style="background:radial-gradient(circle,rgba(0,142,204,.08) 0%,transparent 70%);transform:translate(30%,-30%)"></div>
+
+  <!-- Header -->
+  <div class="flex items-center justify-between px-4 pt-4 pb-3 border-b border-outline-variant/20">
+    <div class="flex items-center gap-2.5">
+      <div id="avatar-wrap" class="relative shrink-0">
+        <img id="avatar-img" src="" alt="Mitra"
+          class="w-10 h-10 rounded-full object-cover border-2 border-primary/20 bg-primary-container"/>
+        <div class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-white flex items-center justify-center">
+          <span class="material-symbols-outlined ms-fill text-white" style="font-size:8px">auto_awesome</span>
+        </div>
+      </div>
+      <div>
+        <div class="flex items-center gap-1.5">
+          <span class="font-extrabold text-sm text-on-surface tracking-tight">Mitra Smart</span>
+          <span id="badge-type" class="text-[9px] font-black px-2 py-0.5 rounded-full text-white uppercase tracking-wide">Staples</span>
+        </div>
+        <span class="text-[10px] text-on-surface-variant font-medium">Powered by JioMart AI</span>
+      </div>
+    </div>
+    <button onclick="toggleWidget()" class="w-7 h-7 rounded-full bg-surface-container flex items-center justify-center hover:bg-surface-container-high transition-colors active:scale-90">
+      <span class="material-symbols-outlined ms text-on-surface-variant" style="font-size:16px">close</span>
+    </button>
+  </div>
+
+  <!-- Body -->
+  <div id="widget-body" class="px-4 py-3 space-y-3">
+
+    <!-- Greeting + Headline -->
+    <div>
+      <p id="greeting" class="text-[11px] font-semibold text-on-surface-variant mb-0.5">Namaste, Priya!</p>
+      <h2 id="headline" class="text-base font-extrabold text-on-surface leading-snug"></h2>
+      <p id="subtext" class="text-[11px] text-on-surface-variant mt-0.5"></p>
+    </div>
+
+    <!-- Mitra Score -->
+    <div>
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Mitra Score</span>
+        <span id="score-label" class="text-xs font-black text-on-surface"></span>
+      </div>
+      <div class="h-2 w-full bg-surface-container-highest rounded-full overflow-hidden">
+        <div id="score-bar" class="score-bar h-full rounded-full" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Product image shelf -->
+    <div>
+      <div class="flex items-center justify-between mb-2">
+        <p class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Recommended Restock</p>
+        <span id="stock-summary" class="text-[9px] font-black px-2 py-0.5 rounded-full"></span>
+      </div>
+      <div id="product-shelf" class="grid grid-cols-3 gap-2"></div>
+    </div>
+
+    <!-- Savings pill -->
+    <div id="savings-row" class="flex items-center justify-between px-3 py-2 rounded-full border"
+         style="background:rgba(249,189,0,.1); border-color:rgba(249,189,0,.35)">
+      <div class="flex items-center gap-1.5">
+        <span class="material-symbols-outlined ms-fill text-tertiary" style="font-size:16px">savings</span>
+        <span class="text-[10px] font-bold text-tertiary uppercase tracking-tight">Est. Monthly Savings</span>
+      </div>
+      <span id="savings-est" class="text-sm font-black text-tertiary"></span>
+    </div>
+
+    <!-- CTA Button -->
+    <button id="cta-btn" onclick="handleCTA()"
+      class="w-full py-3 rounded-xl text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md active:scale-[.98] transition-transform relative overflow-hidden group">
+      <div class="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+      <span class="material-symbols-outlined ms-fill text-white" style="font-size:18px" id="cta-icon">auto_awesome</span>
+      <span id="cta-text">Smart Restock Karein</span>
+      <span class="material-symbols-outlined ms text-white/80" style="font-size:16px">arrow_forward</span>
+    </button>
+
+    <!-- Footer -->
+    <p class="text-center text-[9px] text-on-surface-variant/60 font-medium pb-1">
+      Order #{<span id="order-no"></span>} • <span id="payment-method"></span>
+      <span id="promo-badge" class="hidden ml-1 text-emerald-600 font-bold">✓ Promo Applied</span>
+    </p>
+  </div>
+
+</div>
+
+<!-- Collapsed FAB (shown when widget is closed) -->
+<button id="fab" onclick="toggleWidget()" class="hidden fixed bottom-6 right-6 w-14 h-14 rounded-full text-white shadow-xl items-center justify-center active:scale-90 transition-transform" style="background:#008ECC">
+  <span class="material-symbols-outlined ms-fill text-white">auto_awesome</span>
+</button>
+
+<script src="db.js"></script>
+<script>
+const DB = window.MITRA_DB;
+let currentUser = DB.getUrlUser();
+let collapsed = false;
+
+function render() {
+  const { user, behavior } = DB.getUserBehavior(currentUser);
+  const score = user.mitraScore;
+  const scoreColor = DB.scoreColor(score);
+
+  // Avatar
+  const avatarImg = document.getElementById('avatar-img');
+  avatarImg.src = DB.AVATAR_URL;
+  if (score < 50) avatarImg.closest('.relative').classList.add('avatar-pulse');
+
+  // Badge
+  const badge = document.getElementById('badge-type');
+  badge.textContent = user.basketType;
+  badge.style.background = behavior.accentColor;
+
+  // Greeting & headline
+  document.getElementById('greeting').textContent = `Namaste, ${user.name.split(' ')[0]}!`;
+  document.getElementById('headline').textContent = behavior.widget.headline;
+  document.getElementById('subtext').textContent = behavior.widget.subtext;
+
+  // Score
+  document.getElementById('score-label').textContent = `${score}/100`;
+  document.getElementById('score-label').style.color = scoreColor;
+  setTimeout(() => {
+    const bar = document.getElementById('score-bar');
+    bar.style.width = score + '%';
+    bar.style.background = `linear-gradient(90deg, ${behavior.accentColor}, ${scoreColor})`;
+  }, 100);
+
+  // Product image shelf
+  const items = user.basketItems;
+  const shelfEl = document.getElementById('product-shelf');
+  shelfEl.innerHTML = '';
+  const showItems = items.slice(0, 3);
+  const extraCount = items.length - 3;
+
+  showItems.forEach((item, idx) => {
+    const imgUrl = DB.itemImages[item] || '';
+    const urgencyKey = DB.itemUrgency(idx, user.daysSinceOrder, user.basketType);
+    const meta = DB.URGENCY_META[urgencyKey];
+
+    const card = document.createElement('div');
+    card.className = 'flex flex-col items-center gap-1';
+    card.innerHTML = `
+      <div class="relative w-full rounded-lg overflow-hidden" style="aspect-ratio:1;background:#f0f4f9">
+        <img src="${imgUrl}" alt="${item}"
+          class="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+          onerror="this.style.display='none'"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent pointer-events-none"></div>
+        <div class="absolute top-1 right-1 w-2.5 h-2.5 rounded-full border-[1.5px] border-white shadow-sm"
+             style="background:${meta.dot}"></div>
+        ${idx === 0 && urgencyKey !== 'ok' ? `<div class="absolute bottom-1 left-1 right-1 text-center">
+          <span class="text-white text-[7px] font-black uppercase tracking-wide drop-shadow">${meta.label}</span>
+        </div>` : ''}
+      </div>
+      <span class="text-[10px] font-semibold text-on-surface text-center leading-tight w-full truncate">${item}</span>
+      <span class="text-[8px] font-black uppercase tracking-wide" style="color:${meta.text}">${meta.label}</span>
+    `;
+    shelfEl.appendChild(card);
+  });
+
+  // +N overflow chip replacing the 3rd card if needed
+  if (extraCount > 0) {
+    const last = shelfEl.lastElementChild;
+    const extraItem = items[3];
+    const extraImg = DB.itemImages[extraItem] || '';
+    last.querySelector('img').src = extraImg || '';
+    const badge = document.createElement('div');
+    badge.className = 'absolute inset-0 flex items-end justify-center pb-2';
+    badge.innerHTML = `<span class="text-white text-[10px] font-black bg-black/40 px-2 py-0.5 rounded-full">+${extraCount} more</span>`;
+    last.querySelector('.relative').appendChild(badge);
+  }
+
+  // Stock summary badge
+  const critCount = items.slice(0,3).filter((_,i) =>
+    ['critical','low'].includes(DB.itemUrgency(i, user.daysSinceOrder, user.basketType))
+  ).length;
+  const summary = document.getElementById('stock-summary');
+  if (critCount > 0) {
+    summary.textContent = `${critCount} item${critCount > 1 ? 's' : ''} low`;
+    summary.style.cssText = `background:#fef2f2;color:#ef4444`;
+  } else {
+    summary.textContent = 'All stocked';
+    summary.style.cssText = `background:#f0fdf4;color:#166534`;
+  }
+
+  // Savings
+  document.getElementById('savings-est').textContent = behavior.savingsEst;
+
+  // CTA
+  const ctaBtn = document.getElementById('cta-btn');
+  ctaBtn.style.background = `linear-gradient(135deg,${behavior.accentColor},${behavior.accentColor}dd)`;
+  ctaBtn.style.boxShadow = `0 4px 14px ${behavior.accentColor}40`;
+  document.getElementById('cta-text').textContent = behavior.widget.cta;
+  document.getElementById('cta-icon').textContent = behavior.basketIcon;
+
+  // Footer
+  document.getElementById('order-no').textContent = user.orderNo;
+  document.getElementById('payment-method').textContent = user.payment;
+  if (user.promoUsed) document.getElementById('promo-badge').classList.remove('hidden');
+}
+
+function toggleWidget() {
+  collapsed = !collapsed;
+  document.getElementById('widget').style.display = collapsed ? 'none' : 'block';
+  document.getElementById('fab').style.display = collapsed ? 'flex' : 'none';
+}
+
+function handleCTA() {
+  // Android WebView bridge takes priority
+  if (window.AndroidBridge) {
+    window.AndroidBridge.onCtaClick(currentUser);
+    return;
+  }
+  const url = `screen_setup.html?user=${currentUser}`;
+  if (window.parent !== window) window.parent.postMessage({action:'navigate',screen:'setup',user:currentUser}, '*');
+  else window.location.href = url;
+}
+
+// Listen for user change from parent (index.html)
+window.addEventListener('message', e => {
+  if (e.data && e.data.user) { currentUser = e.data.user; render(); }
+});
+
+document.addEventListener('DOMContentLoaded', render);
+</script>
+</body>
+</html>

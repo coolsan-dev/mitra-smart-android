@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MitraSample" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#008ECC</item>
+        <item name="colorPrimaryVariant">#006499</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#f9bd00</item>
+        <item name="colorOnSecondary">#251A00</item>
+        <item name="android:windowBackground">#0d1117</item>
+        <item name="android:statusBarColor">#0d1117</item>
+        <item name="android:navigationBarColor">#0d1117</item>
+    </style>
+</resources>

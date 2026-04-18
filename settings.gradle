@@ -1,0 +1,3 @@
+rootProject.name = "MitraSmartSDK"
+include ':mitrasmart-sdk'
+include ':sample-app'

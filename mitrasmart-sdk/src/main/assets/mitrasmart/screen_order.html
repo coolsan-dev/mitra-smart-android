@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Order Confirmation — Mitra Smart</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+tailwind.config = {
+  theme: { extend: {
+    colors: {
+      "primary":"#008ECC","on-primary":"#ffffff","primary-container":"#007cb2","on-primary-container":"#fcfcff",
+      "primary-fixed":"#c9e6ff","on-primary-fixed":"#001e2f",
+      "secondary":"#006875","on-secondary":"#ffffff","secondary-container":"#00e3fd","on-secondary-container":"#00616d",
+      "secondary-fixed":"#9cf0ff",
+      "tertiary":"#755700","tertiary-fixed":"#ffdf9d","tertiary-fixed-dim":"#f9bd00","on-tertiary-fixed":"#251a00",
+      "surface":"#f6faff","surface-container-low":"#f0f4f9","surface-container":"#ebeef4",
+      "surface-container-high":"#e5e8ee","surface-container-highest":"#dfe3e8","surface-container-lowest":"#ffffff",
+      "on-surface":"#181c20","on-surface-variant":"#3f4850","outline-variant":"#bec8d1","outline":"#6f7881",
+      "error":"#ba1a1a",
+    },
+    borderRadius:{ DEFAULT:"1rem", lg:"2rem", xl:"3rem", full:"9999px" },
+    fontFamily:{ body:["Plus Jakarta Sans"], headline:["Plus Jakarta Sans"] },
+  }},
+};
+</script>
+<style>
+  .ms { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24 }
+  .ms-fill { font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24 }
+  .glass { background:rgba(255,255,255,.7); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px) }
+  @keyframes pop { 0%{transform:scale(.6);opacity:0} 70%{transform:scale(1.1)} 100%{transform:scale(1);opacity:1} }
+  .pop-in { animation:pop .5s ease-out both }
+  .score-bar { transition:width 1.4s cubic-bezier(.4,0,.2,1) }
+  body { font-family:'Plus Jakarta Sans',sans-serif; min-height:max(884px,100dvh) }
+</style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+
+<!-- Top Nav -->
+<header class="sticky top-0 z-50 flex justify-between items-center px-4 h-14 shadow-sm" style="background:#008ECC">
+  <div class="flex items-center gap-3">
+    <span class="material-symbols-outlined ms text-white cursor-pointer">arrow_back</span>
+    <h1 class="text-lg font-black text-white tracking-tight">JioMart</h1>
+  </div>
+  <div class="flex items-center gap-1">
+    <span id="payment-icon-nav" class="material-symbols-outlined ms text-white/80" style="font-size:20px">account_balance_wallet</span>
+    <span id="payment-label-nav" class="text-xs font-bold text-white/80 mr-2">UPI</span>
+    <span id="promo-pill" class="hidden text-[9px] font-black px-2 py-0.5 rounded-full text-emerald-700 bg-emerald-100">✓ PROMO</span>
+  </div>
+</header>
+
+<main class="max-w-xl mx-auto px-4 pb-28">
+
+  <!-- Success Hero -->
+  <section class="flex flex-col items-center justify-center py-8 text-center">
+    <div class="pop-in w-20 h-20 rounded-full flex items-center justify-center mb-5 shadow-lg"
+         style="background:linear-gradient(135deg,#008ECC,#006875)">
+      <span class="material-symbols-outlined ms-fill text-white" style="font-size:40px">check_circle</span>
+    </div>
+    <h2 class="text-2xl font-extrabold tracking-tight text-on-surface mb-1">Order Placed Successfully!</h2>
+    <p id="order-meta" class="text-sm text-on-surface-variant font-medium"></p>
+    <div id="address-pill" class="mt-2 flex items-center gap-1 text-[11px] font-medium text-on-surface-variant bg-surface-container px-3 py-1 rounded-full">
+      <span class="material-symbols-outlined ms text-primary" style="font-size:14px">home</span>
+      <span id="address-type-label"></span>
+    </div>
+  </section>
+
+  <!-- Mitra Score -->
+  <section class="bg-surface-container-low rounded-lg p-5 mb-5 relative overflow-hidden">
+    <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full pointer-events-none opacity-10"
+         style="background:radial-gradient(circle,#008ECC,transparent)"></div>
+    <div class="flex justify-between items-start mb-3">
+      <div>
+        <span class="text-[10px] font-black uppercase tracking-widest text-secondary">Mitra Score</span>
+        <div class="flex items-end gap-1 mt-0.5">
+          <span id="score-val" class="text-3xl font-black text-on-surface"></span>
+          <span class="text-on-surface-variant text-sm font-medium mb-1">/100</span>
+        </div>
+      </div>
+      <div id="score-badge" class="flex items-center gap-1 px-3 py-1 rounded-full shadow-sm" style="background:#ffdf9d">
+        <span class="material-symbols-outlined ms-fill" style="font-size:14px;color:#251a00">auto_awesome</span>
+        <span class="text-[11px] font-black" style="color:#251a00" id="score-badge-text">Great Progress!</span>
+      </div>
+    </div>
+    <div class="h-2.5 w-full bg-surface-container-highest rounded-full overflow-hidden mb-2">
+      <div id="score-progress" class="score-bar h-full rounded-full" style="width:0%"></div>
+    </div>
+    <p class="text-[12px] text-on-surface-variant leading-relaxed">
+      <span id="score-insight"></span>
+    </p>
+  </section>
+
+  <!-- Mitra's Smart Tip (Avatar Card) -->
+  <section id="mitra-tip-card" class="glass border border-secondary-fixed/20 rounded-lg p-5 mb-5 flex gap-4 items-start relative overflow-hidden">
+    <div class="absolute -right-12 -bottom-8 w-40 h-40 rounded-full pointer-events-none opacity-5"
+         style="background:radial-gradient(circle,#00e3fd,transparent)"></div>
+    <div class="shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 border-white shadow-md bg-primary-fixed/30">
+      <img id="avatar-tip" src="" alt="Mitra" class="w-full h-full object-cover object-top"/>
+    </div>
+    <div class="flex-1 space-y-2 min-w-0">
+      <div class="flex items-center gap-1.5">
+        <span class="material-symbols-outlined ms-fill text-secondary" style="font-size:16px">auto_awesome</span>
+        <span class="text-secondary font-bold text-xs">Mitra ki Smart Tip</span>
+      </div>
+      <p id="mitra-msg" class="text-on-surface font-semibold text-sm leading-relaxed"></p>
+      <button id="tip-cta" onclick="handleTipCTA()"
+        class="flex items-center gap-1.5 text-xs font-bold text-white px-4 py-2 rounded-full shadow-md active:scale-95 transition-transform"
+        style="background:linear-gradient(135deg,#008ECC,#006875)">
+        <span class="material-symbols-outlined ms-fill text-white" style="font-size:14px" id="tip-cta-icon">restaurant</span>
+        <span id="tip-cta-text">Restock Karein</span>
+        <span class="material-symbols-outlined ms text-white/70" style="font-size:14px">arrow_forward</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Next Restock Prediction -->
+  <section class="mb-5">
+    <div class="flex items-center gap-2 mb-3">
+      <span class="material-symbols-outlined ms-fill text-tertiary" style="font-size:18px">schedule</span>
+      <h3 class="text-sm font-bold text-on-surface">Next Likely Restock</h3>
+    </div>
+    <div id="next-items-row" class="flex gap-2 overflow-x-auto pb-1"></div>
+  </section>
+
+  <!-- Delivery Info -->
+  <section class="space-y-3 mb-5">
+    <h3 class="text-sm font-bold text-on-surface">Track Your Delivery</h3>
+    <div class="bg-surface-container-lowest rounded-lg p-4 flex items-center justify-between shadow-sm border border-outline-variant/20">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-surface-container-high bg-surface-container">
+          <img src="https://images.unsplash.com/photo-1633332755192-727a05c4013d?q=80&w=200&h=200&auto=format&fit=crop"
+               alt="Delivery partner" class="w-full h-full object-cover"/>
+        </div>
+        <div>
+          <p class="text-[10px] text-on-surface-variant font-bold uppercase tracking-wider">Delivery Partner</p>
+          <p class="text-base font-bold text-on-surface">Rajesh Kumar</p>
+          <div class="flex items-center gap-0.5 mt-0.5">
+            <span class="material-symbols-outlined ms-fill" style="font-size:12px;color:#f59e0b">star</span>
+            <span class="text-[11px] font-bold text-on-surface">4.9</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary border border-outline-variant/30 active:scale-90 transition-transform">
+          <span class="material-symbols-outlined ms" style="font-size:20px">call</span>
+        </button>
+        <button class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary border border-outline-variant/30 active:scale-90 transition-transform">
+          <span class="material-symbols-outlined ms" style="font-size:20px">message</span>
+        </button>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <div class="bg-surface-container-low p-4 rounded-lg">
+        <span class="material-symbols-outlined ms text-primary mb-1.5 block" style="font-size:22px">schedule</span>
+        <p class="text-[10px] text-on-surface-variant font-medium">Estimated Delivery</p>
+        <p class="text-xl font-black text-on-surface">45 mins</p>
+      </div>
+      <div class="bg-surface-container-low p-4 rounded-lg">
+        <span class="material-symbols-outlined ms text-secondary mb-1.5 block" style="font-size:22px">location_on</span>
+        <p class="text-[10px] text-on-surface-variant font-medium">Delivery Address</p>
+        <p id="address-short" class="text-sm font-bold text-on-surface leading-tight"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Order Summary -->
+  <section class="border-t-2 border-dashed border-surface-container-highest pt-4 mb-5">
+    <div class="flex justify-between items-center">
+      <div>
+        <p id="order-no-label" class="text-[11px] font-bold text-on-surface-variant"></p>
+        <p id="order-amount" class="text-xl font-black text-on-surface mt-0.5"></p>
+      </div>
+      <div id="payment-badge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant/30">
+        <span id="payment-icon-badge" class="material-symbols-outlined ms text-primary" style="font-size:18px">account_balance_wallet</span>
+        <span id="payment-badge-label" class="text-xs font-bold text-on-surface"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTAs -->
+  <div class="flex flex-col gap-3">
+    <button class="w-full py-3.5 rounded-lg bg-surface-container-highest text-on-surface font-bold text-sm hover:bg-surface-container-high transition-colors active:scale-[.98]">
+      View Full Order Details
+    </button>
+    <button onclick="handleSetupMitra()"
+      class="w-full py-3.5 rounded-lg font-bold text-sm border-2 transition-colors active:scale-[.98]"
+      style="color:#008ECC; border-color:#008ECC20"
+      id="setup-btn">
+      Setup Smart Mitra →
+    </button>
+  </div>
+
+</main>
+
+<!-- Bottom Nav -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-2 pb-5 pt-2 bg-white/80 backdrop-blur-md rounded-t-lg shadow-[0_-4px_20px_rgba(0,0,0,.07)] z-50">
+  <a href="#" class="flex flex-col items-center gap-0.5 text-on-surface-variant px-3">
+    <span class="material-symbols-outlined ms" style="font-size:22px">home</span>
+    <span class="text-[10px] font-semibold">Home</span>
+  </a>
+  <a href="#" class="flex flex-col items-center gap-0.5 text-on-surface-variant px-3">
+    <span class="material-symbols-outlined ms" style="font-size:22px">grid_view</span>
+    <span class="text-[10px] font-semibold">Categories</span>
+  </a>
+  <a href="#" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-lg" style="color:#008ECC;background:#e0f4ff">
+    <span class="material-symbols-outlined ms-fill" style="font-size:22px;color:#008ECC">auto_awesome</span>
+    <span class="text-[10px] font-black" style="color:#008ECC">Mitra</span>
+  </a>
+  <a href="#" class="flex flex-col items-center gap-0.5 text-on-surface-variant px-3">
+    <span class="material-symbols-outlined ms" style="font-size:22px">local_offer</span>
+    <span class="text-[10px] font-semibold">Offers</span>
+  </a>
+  <a href="#" class="flex flex-col items-center gap-0.5 text-on-surface-variant px-3">
+    <span class="material-symbols-outlined ms" style="font-size:22px">shopping_cart</span>
+    <span class="text-[10px] font-semibold">Cart</span>
+  </a>
+</nav>
+
+<script src="db.js"></script>
+<script>
+const DB = window.MITRA_DB;
+let currentUser = DB.getUrlUser();
+
+function render() {
+  const { user, behavior } = DB.getUserBehavior(currentUser);
+  const score = user.mitraScore;
+
+  // Nav payment
+  document.getElementById('payment-icon-nav').textContent = DB.paymentIcon(user.payment);
+  document.getElementById('payment-label-nav').textContent = user.payment;
+  if (user.promoUsed) document.getElementById('promo-pill').classList.remove('hidden');
+
+  // Order meta
+  document.getElementById('order-meta').textContent = `Order #${user.orderNo} • Arriving in 45 mins`;
+  document.getElementById('address-type-label').textContent = user.addressType;
+
+  // Score
+  document.getElementById('score-val').textContent = score;
+  const scoreColor = DB.scoreColor(score);
+  document.getElementById('score-val').style.color = scoreColor;
+  setTimeout(() => {
+    document.getElementById('score-progress').style.width = score + '%';
+    document.getElementById('score-progress').style.background = `linear-gradient(90deg,#008ECC,${scoreColor})`;
+  }, 200);
+
+  const badgeText = score >= 75 ? 'Great Progress!' : score >= 50 ? 'Keep Going!' : 'Restock Now!';
+  document.getElementById('score-badge-text').textContent = badgeText;
+
+  const insight = score >= 75
+    ? `Bahut acha! ${score}% score ke saath aap Elite Mitra ke kareeb hain. Ek aur order aur unlock!`
+    : score >= 50
+    ? `Acha chal raha hai. Smart Mitra setup karo aur score ${score + 18}% tak le jao!`
+    : `Score thoda kam hai — Smart Mitra setup karne se automatic restock hoga aur score badhega!`;
+  document.getElementById('score-insight').textContent = insight;
+
+  // Avatar tip
+  document.getElementById('avatar-tip').src = DB.AVATAR_URL;
+  document.getElementById('mitra-msg').textContent = `"${behavior.orderMsg}"`;
+  document.getElementById('tip-cta-text').textContent = behavior.orderCta;
+  document.getElementById('tip-cta-icon').textContent = behavior.orderCtaIcon;
+  document.getElementById('tip-cta').style.background = `linear-gradient(135deg,${behavior.accentColor},${behavior.accentColor}cc)`;
+
+  // Next items
+  const row = document.getElementById('next-items-row');
+  row.innerHTML = '';
+  behavior.nextItems.forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = 'shrink-0 flex flex-col items-center gap-1.5 px-4 py-3 rounded-lg border text-center min-w-[90px]';
+    card.style.cssText = `background:${behavior.accentLight};border-color:${behavior.accentColor}30`;
+    card.innerHTML = `
+      <span class="material-symbols-outlined ms-fill text-sm" style="font-size:20px;color:${behavior.accentColor}">${behavior.basketIcon}</span>
+      <span class="text-[11px] font-bold text-on-surface leading-tight">${item}</span>
+      ${i === 0 ? `<span class="text-[8px] font-black px-1.5 py-0.5 rounded-full text-white" style="background:${behavior.accentColor}">AI PICK</span>` : ''}
+    `;
+    row.appendChild(card);
+  });
+
+  // Address
+  const addrParts = user.address.split(',');
+  document.getElementById('address-short').textContent = addrParts[0].trim();
+
+  // Order summary
+  document.getElementById('order-no-label').textContent = `Order #${user.orderNo}`;
+  document.getElementById('order-amount').textContent = user.orderAmount;
+  document.getElementById('payment-icon-badge').textContent = DB.paymentIcon(user.payment);
+  document.getElementById('payment-badge-label').textContent = user.payment;
+
+  // Setup btn
+  const setupBtn = document.getElementById('setup-btn');
+  setupBtn.style.color = behavior.accentColor;
+  setupBtn.style.borderColor = behavior.accentColor + '40';
+}
+
+function handleTipCTA() {
+  navigateTo('setup');
+}
+function handleSetupMitra() {
+  navigateTo('setup');
+}
+function navigateTo(screen) {
+  const url = `screen_${screen}.html?user=${currentUser}`;
+  if (window.parent !== window) window.parent.postMessage({action:'navigate',screen,user:currentUser}, '*');
+  else window.location.href = url;
+}
+
+window.addEventListener('message', e => {
+  if (e.data && e.data.user) { currentUser = e.data.user; render(); }
+});
+
+document.addEventListener('DOMContentLoaded', render);
+</script>
+</body>
+</html>
